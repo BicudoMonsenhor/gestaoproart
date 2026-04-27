@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-fluid px-lg-4">
+  <div class="mb-4"><h1 class="page-title">Checklist TI e alinhamentos</h1><p class="text-muted">Registre tarefas realizadas, pendências e alinhamentos com supervisor.</p></div>
+  <form method="get" class="card clean-card p-3 mb-4"><div class="row g-2 align-items-end"><div class="col-md-5"><label class="form-label">Estagiário</label><select name="estagiario_id" class="form-select">{% for e in estagiarios %}<option value="{{e['id']}}" {% if selected and selected['id']==e['id'] %}selected{% endif %}>{{e['nome']}}</option>{% endfor %}</select></div><div class="col-md-2"><label class="form-label">Ano</label><input name="ano" type="number" class="form-control" value="{{year}}"></div><div class="col-md-3"><label class="form-label">Mês</label><select name="mes" class="form-select">{% for m in range(1,13) %}<option value="{{m}}" {% if month==m %}selected{% endif %}>{{ month_name(m)|capitalize }}</option>{% endfor %}</select></div><div class="col-md-2"><button class="btn btn-primary w-100">Abrir</button></div></div></form>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      {% if selected %}
+      <form method="post" class="card clean-card">
+        <input type="hidden" name="action" value="save"><input type="hidden" name="estagiario_id" value="{{selected['id']}}"><input type="hidden" name="ano" value="{{year}}"><input type="hidden" name="mes" value="{{month}}">
+        <div class="card-header bg-white d-flex justify-content-between"><strong>Checklist de {{ selected['nome'] }} - {{ comp }}</strong><button class="btn btn-primary">Salvar checklist</button></div>
+        <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th style="width:80px">Feito</th><th>Atividade</th><th>Observação</th></tr></thead><tbody>
+          {% for item in items %}
+            {% set rec = records.get(item['id']) %}
+            <tr><td><input class="form-check-input fs-4" type="checkbox" name="feito__{{item['id']}}" {% if rec and rec['feito'] %}checked{% endif %}></td><td><strong>{{ item['titulo'] }}</strong><br><small class="text-muted">{{ item['descricao'] }}</small></td><td><input class="form-control" name="obs__{{item['id']}}" value="{{ rec['observacao'] if rec else '' }}" placeholder="Observação ou evidência"></td></tr>
+          {% endfor %}
+        </tbody></table></div>
+      </form>
+      {% else %}<div class="alert alert-info">Cadastre um estagiário primeiro.</div>{% endif %}
+    </div>
+    <div class="col-lg-4">
+      <form method="post" class="card clean-card p-3">
+        <input type="hidden" name="action" value="add_item"><input type="hidden" name="estagiario_id" value="{{selected['id'] if selected else ''}}"><input type="hidden" name="ano" value="{{year}}"><input type="hidden" name="mes" value="{{month}}">
+        <h5>Adicionar novo item</h5><p class="small text-muted">Use para colocar outras tarefas que eles precisam fazer.</p>
+        <label class="form-label">Título</label><input name="titulo" class="form-control mb-2" placeholder="Ex: Conferir impressoras">
+        <label class="form-label">Descrição</label><textarea name="descricao" class="form-control" rows="4" placeholder="Detalhe a tarefa"></textarea>
+        <button class="btn btn-outline-primary mt-3">Adicionar ao checklist</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

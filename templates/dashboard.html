@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-xl">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="page-title">Painel PROATI</h1>
+      <p class="text-muted">Controle interno para reduzir erros antes do lançamento no portal CIEE.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('estagiario_novo') }}">+ Novo estagiário</a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="metric-card"><span>Total</span><strong>{{ total }}</strong><small>estagiários cadastrados</small></div></div>
+    <div class="col-md-3"><div class="metric-card"><span>Ativos</span><strong>{{ ativos }}</strong><small>em acompanhamento</small></div></div>
+    <div class="col-md-3"><div class="metric-card"><span>Documentos</span><strong>{{ docs_pendentes }}</strong><small>com pendência inicial</small></div></div>
+    <div class="col-md-3"><div class="metric-card"><span>Contratos</span><strong>{{ proximos_fim|length }}</strong><small>vencem em até 90 dias</small></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card clean-card">
+        <div class="card-header bg-white"><strong>Fluxo recomendado</strong></div>
+        <div class="card-body">
+          <div class="step-grid">
+            <a href="{{ url_for('estagiarios') }}">1. Cadastrar estagiário</a>
+            <a href="{{ url_for('competencias') }}">2. Calcular dias úteis</a>
+            <a href="{{ url_for('frequencia') }}">3. Salvar presenças</a>
+            <a href="{{ url_for('folha_pagamento') }}">4. Conferir pagamento</a>
+            <a href="{{ url_for('checklist') }}">5. Checklist TI</a>
+            <a href="{{ url_for('relatorios_semestrais') }}">6. Relatório semestral</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card clean-card">
+        <div class="card-header bg-white"><strong>Alertas</strong></div>
+        <div class="card-body">
+          {% if proximos_fim %}
+            {% for e in proximos_fim %}
+              <div class="alert alert-warning py-2 mb-2"><strong>{{ e['nome'] }}</strong><br>Contrato até {{ e['data_fim'] }}</div>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted mb-0">Sem contratos vencendo nos próximos 90 dias.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

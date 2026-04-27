@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-xl">
+  <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+    <div><h1 class="page-title">Folha com QR Code</h1><p class="text-muted">Imprima a folha. O QR abre a tela no celular para lançar as presenças no sistema.</p></div>
+    <button onclick="window.print()" class="btn btn-primary">Imprimir/Salvar PDF</button>
+  </div>
+  <form method="get" class="card clean-card p-3 mb-4 no-print"><div class="row g-2 align-items-end"><div class="col-md-5"><label class="form-label">Estagiário</label><select name="estagiario_id" class="form-select">{% for e in estagiarios %}<option value="{{e['id']}}" {% if selected and selected['id']==e['id'] %}selected{% endif %}>{{e['nome']}}</option>{% endfor %}</select></div><div class="col-md-2"><label class="form-label">Ano</label><input name="ano" class="form-control" value="{{year}}"></div><div class="col-md-3"><label class="form-label">Mês</label><select name="mes" class="form-select">{% for m in range(1,13) %}<option value="{{m}}" {% if month==m %}selected{% endif %}>{{ month_name(m)|capitalize }}</option>{% endfor %}</select></div><div class="col-md-2"><button class="btn btn-outline-primary w-100">Gerar</button></div></div></form>
+  {% if selected %}
+  <div class="paper-sheet">
+    <div class="d-flex justify-content-between align-items-start gap-3">
+      <div><h2>Folha de ponto PROATI</h2><p><strong>Estagiário:</strong> {{ selected['nome'] }}<br><strong>Escola:</strong> {{ selected['escola'] }}<br><strong>Supervisor:</strong> {{ selected['supervisor'] or '-' }}<br><strong>Competência:</strong> {{ year }}-{{ '%02d'|format(month) }} | <strong>Dias úteis:</strong> {{ comp['dias_uteis'] }}</p></div>
+      <div class="qr-box">{{ qr_svg|safe }}<div class="small">Leia pelo celular<br>Token: {{ token[:8] }}</div></div>
+    </div>
+    <table class="print-table mt-3"><thead><tr><th>Dia</th><th>Entrada</th><th>Saída</th><th>P</th><th>FJ</th><th>FS</th><th>R</th><th>JR</th><th>SE</th><th>Assinatura/Obs.</th></tr></thead><tbody>{% for d in days %}<tr><td>{{ d.strftime('%d/%m/%Y') }}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td style="height:28px"></td></tr>{% endfor %}</tbody></table>
+    <div class="row-sign"><div>Assinatura do estagiário</div><div>Assinatura do supervisor</div></div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

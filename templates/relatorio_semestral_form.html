@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-xl">
+  <div class="mb-4"><h1 class="page-title">Novo relatório semestral</h1><p class="text-muted">As atividades principais já vêm preenchidas. Ajuste conforme o trabalho realizado.</p></div>
+  <form method="post" class="card clean-card p-4">
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label">Estagiário</label><select name="estagiario_id" class="form-select" required><option value="">Selecione</option>{% for e in estagiarios %}<option value="{{e['id']}}">{{e['nome']}}</option>{% endfor %}</select></div>
+      <div class="col-md-3"><label class="form-label">Período inicial</label><input type="date" name="periodo_inicio" class="form-control" required></div>
+      <div class="col-md-3"><label class="form-label">Período final</label><input type="date" name="periodo_fim" class="form-control" required></div>
+      <div class="col-12"><label class="form-label">Atividades gerais realizadas</label><textarea name="atividades" class="form-control" rows="9">{{ default_text }}</textarea></div>
+      <div class="col-md-6"><label class="form-label">Chamados Positivo / NIT</label><textarea name="chamados_positivo" class="form-control" rows="4" placeholder="Liste equipamentos com avarias severas, NIT e encaminhamento."></textarea></div>
+      <div class="col-md-6"><label class="form-label">Formatações padrão PRODESP</label><textarea name="formatacoes" class="form-control" rows="4" placeholder="Informe computadores formatados, motivo e data."></textarea></div>
+      <div class="col-md-6"><label class="form-label">Orientações aos professores e senhas</label><textarea name="orientacoes_professores" class="form-control" rows="4" placeholder="Descreva apoios com senhas, acessos e equipamentos."></textarea></div>
+      <div class="col-md-6"><label class="form-label">Plataformas digitais e provas</label><textarea name="plataformas_provas" class="form-control" rows="4" placeholder="Descreva apoio em plataformas, provas digitais e avaliações."></textarea></div>
+      <div class="col-md-6"><label class="form-label">Apoio aos gestores</label><textarea name="apoio_gestao" class="form-control" rows="4" placeholder="Descreva demandas de gestão, relatórios, acessos e organização."></textarea></div>
+      <div class="col-md-6"><label class="form-label">Rede, equipamentos e cabeamento</label><textarea name="rede_cabeamento" class="form-control" rows="4" placeholder="Descreva verificações de rede, cabos, roteadores, switches e conectividade."></textarea></div>
+      <div class="col-md-6"><label class="form-label">Alinhamentos com supervisor</label><textarea name="alinhamentos_supervisor" class="form-control" rows="4" placeholder="Datas, orientações, prioridades e feedbacks."></textarea></div>
+      <div class="col-md-6"><label class="form-label">Avaliação/feedback do supervisor</label><textarea name="avaliacao_supervisor" class="form-control" rows="4" placeholder="Desempenho, postura, autonomia, pontualidade e pontos de melhoria."></textarea></div>
+      <div class="col-12"><label class="form-label">Pendências e observações finais</label><textarea name="pendencias" class="form-control" rows="3"></textarea></div>
+    </div>
+    <div class="d-flex justify-content-end gap-2 mt-4"><a href="{{ url_for('relatorios_semestrais') }}" class="btn btn-light">Cancelar</a><button class="btn btn-primary">Salvar relatório</button></div>
+  </form>
+</div>
+{% endblock %}

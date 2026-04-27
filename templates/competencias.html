@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-xl">
+  <div class="mb-4"><h1 class="page-title">Ano/Mês e dias úteis</h1><p class="text-muted">O sistema calcula dias úteis automaticamente e permite feriados municipais ou pontos facultativos.</p></div>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <form method="post" class="card clean-card p-4">
+        <div class="row g-3">
+          <div class="col-md-4"><label class="form-label">Ano</label><input name="ano" type="number" class="form-control" value="{{ year }}" required></div>
+          <div class="col-md-4"><label class="form-label">Mês</label><select name="mes" class="form-select">{% for m in range(1,13) %}<option value="{{m}}" {% if month==m %}selected{% endif %}>{{ month_name(m)|capitalize }}</option>{% endfor %}</select></div>
+          <div class="col-md-4"><label class="form-label">Modo</label><select name="modo" class="form-select"><option value="automatico" {% if comp['modo']=='automatico' %}selected{% endif %}>Automático</option><option value="manual" {% if comp['modo']=='manual' %}selected{% endif %}>Manual</option></select></div>
+          <div class="col-md-4"><label class="form-label">Dias úteis manual</label><input name="dias_uteis_manual" type="number" class="form-control" value="{{ comp['dias_uteis'] }}"></div>
+          <div class="col-md-8"><label class="form-label">Observações</label><input name="observacoes" class="form-control" value="{{ comp['observacoes'] or '' }}"></div>
+          <div class="col-12"><label class="form-label">Feriados extras / ponto facultativo / sem expediente</label><textarea name="extras" class="form-control" rows="5" placeholder="2026-04-20; Ponto facultativo&#10;25/05/2026; Feriado municipal">{{ extras_text }}</textarea><div class="form-text">Use uma data por linha. O sistema remove esses dias da contagem.</div></div>
+        </div>
+        <button class="btn btn-primary mt-3">Calcular e salvar competência</button>
+      </form>
+    </div>
+    <div class="col-lg-5">
+      <div class="metric-card big"><span>Competência {{ year }}-{{ '%02d'|format(month) }}</span><strong>{{ comp['dias_uteis'] }}</strong><small>dias úteis salvos</small></div>
+      <div class="card clean-card mt-3"><div class="card-header bg-white"><strong>Dias úteis calculados</strong></div><div class="card-body compact-list">{% for d in days %}<span class="badge text-bg-light border">{{ d.strftime('%d/%m/%Y') }}</span>{% endfor %}</div></div>
+    </div>
+  </div>
+  <div class="card clean-card mt-4"><div class="card-header bg-white"><strong>Últimas competências</strong></div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Competência</th><th>Dias úteis</th><th>Modo</th><th>Obs.</th></tr></thead><tbody>{% for r in rows %}<tr><td>{{ r['ano'] }}-{{ '%02d'|format(r['mes']) }}</td><td>{{ r['dias_uteis'] }}</td><td>{{ r['modo'] }}</td><td>{{ r['observacoes'] or '' }}</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

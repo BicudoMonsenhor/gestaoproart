@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-xl">
+  <div class="mb-4">
+    <h1 class="page-title">{{ 'Editar estagiário' if estagiario else 'Novo estagiário' }}</h1>
+    <p class="text-muted">Preencha os dados do TCE/Portal CIEE para o cálculo correto.</p>
+  </div>
+  <form method="post" class="card clean-card p-4">
+    <div class="row g-3">
+      <div class="col-md-8"><label class="form-label">Nome completo</label><input name="nome" class="form-control" value="{{ estagiario['nome'] if estagiario else '' }}" required></div>
+      <div class="col-md-2"><label class="form-label">RG</label><input name="rg" class="form-control" value="{{ estagiario['rg'] if estagiario else '' }}"></div>
+      <div class="col-md-2"><label class="form-label">CPF</label><input name="cpf" class="form-control" value="{{ estagiario['cpf'] if estagiario else '' }}"></div>
+      <div class="col-md-3"><label class="form-label">RA</label><input name="ra" class="form-control" value="{{ estagiario['ra'] if estagiario else '' }}"></div>
+      <div class="col-md-5"><label class="form-label">Escola</label><input name="escola" class="form-control" value="{{ estagiario['escola'] if estagiario else 'E.E. Monsenhor Bicudo' }}"></div>
+      <div class="col-md-4"><label class="form-label">Status</label><select name="status" class="form-select">{% for s in ['ativo','aguardando contrato','em recesso','encerrado'] %}<option value="{{ s }}" {% if estagiario and estagiario['status']==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+      <div class="col-md-4"><label class="form-label">Supervisor</label><input name="supervisor" class="form-control" value="{{ estagiario['supervisor'] if estagiario else '' }}"></div>
+      <div class="col-md-4"><label class="form-label">Digitador</label><input name="digitador" class="form-control" value="{{ estagiario['digitador'] if estagiario else '' }}"></div>
+      <div class="col-md-4"><label class="form-label">Suplente</label><input name="suplente" class="form-control" value="{{ estagiario['suplente'] if estagiario else '' }}"></div>
+      <div class="col-md-4"><label class="form-label">Curso</label><input name="curso" class="form-control" value="{{ estagiario['curso'] if estagiario else '' }}"></div>
+      <div class="col-md-8"><label class="form-label">Instituição de ensino</label><input name="instituicao_ensino" class="form-control" value="{{ estagiario['instituicao_ensino'] if estagiario else '' }}"></div>
+      <div class="col-md-3"><label class="form-label">Início do contrato</label><input type="date" name="data_inicio" class="form-control" value="{{ estagiario['data_inicio'] if estagiario else '' }}"></div>
+      <div class="col-md-3"><label class="form-label">Fim do contrato</label><input type="date" name="data_fim" class="form-control" value="{{ estagiario['data_fim'] if estagiario else '' }}"></div>
+      <div class="col-md-2"><label class="form-label">Jornada</label><input name="jornada_horas" class="form-control" value="{{ estagiario['jornada_horas'] if estagiario else '6' }}"></div>
+      <div class="col-md-2"><label class="form-label">Entrada</label><input type="time" name="horario_entrada" class="form-control" value="{{ estagiario['horario_entrada'] if estagiario else '08:00' }}"></div>
+      <div class="col-md-2"><label class="form-label">Saída</label><input type="time" name="horario_saida" class="form-control" value="{{ estagiario['horario_saida'] if estagiario else '14:00' }}"></div>
+      <div class="col-md-4"><label class="form-label">Bolsa-auxílio mensal</label><input name="bolsa_mensal" class="form-control money" value="{{ estagiario['bolsa_mensal'] if estagiario else '1500' }}"></div>
+      <div class="col-md-4"><label class="form-label">Transporte por dia</label><input name="transporte_dia" class="form-control money" value="{{ estagiario['transporte_dia'] if estagiario else '19,85' }}"></div>
+      <div class="col-md-4"><label class="form-label">Benefício/refeição por dia</label><input name="beneficio_dia" class="form-control money" value="{{ estagiario['beneficio_dia'] if estagiario else '12,00' }}"></div>
+      <div class="col-md-4"><label class="form-label">Banco</label><input name="banco" class="form-control" value="{{ estagiario['banco'] if estagiario else '' }}"></div>
+      <div class="col-md-4"><label class="form-label">Agência</label><input name="agencia" class="form-control" value="{{ estagiario['agencia'] if estagiario else '' }}"></div>
+      <div class="col-md-4"><label class="form-label">Conta</label><input name="conta" class="form-control" value="{{ estagiario['conta'] if estagiario else '' }}"></div>
+      <div class="col-12"><label class="form-label">Observações</label><textarea name="observacoes" class="form-control" rows="3">{{ estagiario['observacoes'] if estagiario else '' }}</textarea></div>
+    </div>
+    <div class="d-flex justify-content-end gap-2 mt-4"><a href="{{ url_for('estagiarios') }}" class="btn btn-light">Cancelar</a><button class="btn btn-primary">Salvar cadastro</button></div>
+  </form>
+</div>
+{% endblock %}

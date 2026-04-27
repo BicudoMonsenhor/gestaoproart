@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="login-bg">
+  <div class="login-card shadow-lg">
+    <div class="mb-4 text-center">
+      <div class="brand-mark mx-auto mb-3">P</div>
+      <h1 class="h3 fw-bold">Sistema PROATI</h1>
+      <p class="text-muted mb-0">Gestão de estagiários, frequência, folha, QR e relatório semestral</p>
+    </div>
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label">E-mail</label>
+        <input type="email" name="email" class="form-control form-control-lg" value="admin@escola.com" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Senha</label>
+        <input type="password" name="senha" class="form-control form-control-lg" value="123456" required>
+      </div>
+      <button class="btn btn-primary btn-lg w-100">Entrar</button>
+    </form>
+    <div class="small text-muted mt-3 text-center">Login inicial: admin@escola.com / 123456</div>
+  </div>
+</div>
+{% endblock %}

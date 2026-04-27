@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-xl">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div><h1 class="page-title">Estagiários</h1><p class="text-muted">Cadastro e consulta dos estagiários PROATI.</p></div>
+    <a class="btn btn-primary" href="{{ url_for('estagiario_novo') }}">+ Novo cadastro</a>
+  </div>
+  <form class="row g-2 mb-3">
+    <div class="col-md-10"><input class="form-control" name="q" value="{{ q }}" placeholder="Buscar por nome, RG ou CPF"></div>
+    <div class="col-md-2"><button class="btn btn-outline-primary w-100">Buscar</button></div>
+  </form>
+  <div class="card clean-card"><div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Nome</th><th>Supervisor</th><th>Contrato</th><th>Bolsa</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for e in estagiarios %}
+        <tr>
+          <td><strong>{{ e['nome'] }}</strong><br><small class="text-muted">RG: {{ e['rg'] or '-' }} CPF: {{ e['cpf'] or '-' }}</small></td>
+          <td>{{ e['supervisor'] or '-' }}<br><small class="text-muted">Suplente: {{ e['suplente'] or 'não informado' }}</small></td>
+          <td>{{ e['data_inicio'] or '-' }} até {{ e['data_fim'] or '-' }}</td>
+          <td>{{ format_currency(e['bolsa_mensal']) }}</td>
+          <td><span class="badge bg-{{ 'success' if e['status']=='ativo' else 'secondary' }}">{{ e['status'] }}</span></td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('estagiario_editar', estagiario_id=e['id']) }}">Editar</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">Nenhum estagiário cadastrado.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div></div>
+</div>
+{% endblock %}

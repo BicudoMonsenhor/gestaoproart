@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-fluid px-lg-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div><h1 class="page-title">Frequência e presenças</h1><p class="text-muted">Gere presenças automáticas, lance por totais ou ajuste manualmente cada dia.</p></div>
+    {% if selected %}<a class="btn btn-outline-primary" href="{{ url_for('folha_qr', estagiario_id=selected['id'], ano=year, mes=month) }}">Gerar folha com QR</a>{% endif %}
+  </div>
+  <form method="get" class="card clean-card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-5"><label class="form-label">Estagiário</label><select name="estagiario_id" class="form-select">{% for e in estagiarios %}<option value="{{ e['id'] }}" {% if selected and selected['id']==e['id'] %}selected{% endif %}>{{ e['nome'] }}</option>{% endfor %}</select></div>
+      <div class="col-md-2"><label class="form-label">Ano</label><input name="ano" type="number" class="form-control" value="{{ year }}"></div>
+      <div class="col-md-3"><label class="form-label">Mês</label><select name="mes" class="form-select">{% for m in range(1,13) %}<option value="{{ m }}" {% if month==m %}selected{% endif %}>{{ month_name(m)|capitalize }}</option>{% endfor %}</select></div>
+      <div class="col-md-2"><button class="btn btn-primary w-100">Abrir</button></div>
+    </div>
+  </form>
+
+  {% if selected %}
+  <div class="row g-4 mb-4">
+    <div class="col-lg-4">
+      <form method="post" class="card clean-card p-3 h-100">
+        <input type="hidden" name="action" value="auto"><input type="hidden" name="estagiario_id" value="{{ selected['id'] }}"><input type="hidden" name="ano" value="{{ year }}"><input type="hidden" name="mes" value="{{ month }}">
+        <h5>Gerar presenças totais</h5><p class="text-muted small">Cria todos os dias úteis como presença. Depois altere apenas faltas, recesso ou jornada reduzida.</p>
+        <div class="form-check mb-3"><input class="form-check-input" name="overwrite" type="checkbox" id="overwrite"><label class="form-check-label" for="overwrite">Sobrescrever registros existentes</label></div>
+        <button class="btn btn-success w-100">Gerar presenças do mês</button>
+      </form>
+    </div>
+    <div class="col-lg-4">
+      <form method="post" class="card clean-card p-3 h-100">
+        <input type="hidden" name="action" value="totais"><input type="hidden" name="estagiario_id" value="{{ selected['id'] }}"><input type="hidden" name="ano" value="{{ year }}"><input type="hidden" name="mes" value="{{ month }}">
+        <h5>Gerar por totais</h5>
+        <div class="row g-2 small">
+          <div class="col-4"><label>Pres.</label><input name="total_presente" class="form-control" type="number" value="{{ resumo.counts.presente if resumo else 0 }}"></div>
+          <div class="col-4"><label>FJ</label><input name="total_fj" class="form-control" type="number" value="{{ resumo.counts.falta_justificada if resumo else 0 }}"></div>
+          <div class="col-4"><label>FS</label><input name="total_fs" class="form-control" type="number" value="{{ resumo.counts.falta_sem_justificativa if resumo else 0 }}"></div>
+          <div class="col-4"><label>Recesso</label><input name="total_recesso" class="form-control" type="number" value="{{ resumo.counts.recesso if resumo else 0 }}"></div>
+          <div class="col-4"><label>JR</label><input name="total_jr" class="form-control" type="number" value="{{ resumo.counts.jornada_reduzida if resumo else 0 }}"></div>
+          <div class="col-4"><label>SE</label><input name="total_se" class="form-control" type="number" value="{{ resumo.counts.sem_expediente if resumo else 0 }}"></div>
+        </div>
+        <button class="btn btn-primary w-100 mt-3">Salvar por totais</button>
+      </form>
+    </div>
+    <div class="col-lg-4">
+      <form method="post" class="card clean-card p-3 h-100">
+        <input type="hidden" name="action" value="lote"><input type="hidden" name="estagiario_id" value="{{ selected['id'] }}"><input type="hidden" name="ano" value="{{ year }}"><input type="hidden" name="mes" value="{{ month }}">
+        <h5>Lançamento por período</h5>
+        <div class="row g-2">
+          <div class="col-6"><label class="form-label">De</label><input name="data_inicio_lote" type="date" class="form-control" required></div>
+          <div class="col-6"><label class="form-label">Até</label><input name="data_fim_lote" type="date" class="form-control" required></div>
+          <div class="col-12"><label class="form-label">Situação</label><select name="status_lote" class="form-select">{% for value,label in status_options %}{% if value!='pendente' %}<option value="{{value}}">{{label}}</option>{% endif %}{% endfor %}</select></div>
+          <div class="col-12"><input name="observacao_lote" class="form-control" placeholder="Observação"></div>
+        </div>
+        <button class="btn btn-outline-primary w-100 mt-3">Aplicar no período</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-2"><div class="metric-card mini"><span>Presenças</span><strong>{{ resumo.counts.presente }}</strong></div></div>
+    <div class="col-md-2"><div class="metric-card mini"><span>FJ</span><strong>{{ resumo.counts.falta_justificada }}</strong></div></div>
+    <div class="col-md-2"><div class="metric-card mini"><span>FS</span><strong>{{ resumo.counts.falta_sem_justificativa }}</strong></div></div>
+    <div class="col-md-2"><div class="metric-card mini"><span>Recesso</span><strong>{{ resumo.counts.recesso }}</strong></div></div>
+    <div class="col-md-2"><div class="metric-card mini"><span>Pendentes</span><strong>{{ resumo.counts.pendente }}</strong></div></div>
+    <div class="col-md-2"><div class="metric-card mini"><span>Total previsto</span><strong>{{ format_currency(resumo.total) }}</strong></div></div>
+  </div>
+
+  <form method="post" class="card clean-card">
+    <input type="hidden" name="action" value="manual"><input type="hidden" name="estagiario_id" value="{{ selected['id'] }}"><input type="hidden" name="ano" value="{{ year }}"><input type="hidden" name="mes" value="{{ month }}">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center"><strong>Lançamento manual dia a dia - {{ month_name(month)|capitalize }} de {{ year }}</strong><button class="btn btn-primary">Salvar tabela manual</button></div>
+    <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Data</th><th>Situação</th><th>Entrada</th><th>Saída</th><th>Observação</th></tr></thead><tbody>
+      {% for r in registros %}
+      {% set iso = r.data.isoformat() %}
+      <tr>
+        <td><strong>{{ r.data.strftime('%d/%m/%Y') }}</strong><br><small class="text-muted">{{ ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'][r.data.weekday()] }}</small></td>
+        <td><select name="status__{{ iso }}" class="form-select status-select">{% for value,label in status_options %}<option value="{{value}}" {% if (r.freq and r.freq['status']==value) or (not r.freq and value=='pendente') %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></td>
+        <td><input type="time" name="entrada__{{ iso }}" class="form-control" value="{{ r.freq['entrada'] if r.freq else selected['horario_entrada'] }}"></td>
+        <td><input type="time" name="saida__{{ iso }}" class="form-control" value="{{ r.freq['saida'] if r.freq else selected['horario_saida'] }}"></td>
+        <td><input name="obs__{{ iso }}" class="form-control" value="{{ r.freq['observacao'] if r.freq else '' }}"></td>
+      </tr>
+      {% endfor %}
+    </tbody></table></div>
+  </form>
+  {% else %}
+    <div class="alert alert-info">Cadastre um estagiário primeiro.</div>
+  {% endif %}
+</div>
+{% endblock %}

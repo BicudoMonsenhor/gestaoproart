@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-xl">
+  <div class="mb-4"><h1 class="page-title">Recesso / férias do estagiário</h1><p class="text-muted">Cálculo interno proporcional: 2,5 dias para cada 30 dias estagiados, com controle dos dias já usados.</p></div>
+  <div class="card clean-card"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Estagiário</th><th>Período</th><th>Dias estagiados</th><th>Recesso adquirido</th><th>Usado</th><th>Saldo</th><th>Status</th></tr></thead><tbody>{% for d in dados %}<tr><td><strong>{{ d.estagiario['nome'] }}</strong></td><td>{{ d.estagiario['data_inicio'] or '-' }} até {{ d.estagiario['data_fim'] or '-' }}</td><td>{{ d.recesso.dias_estagiados }}</td><td>{{ d.recesso.adquirido }}</td><td>{{ d.recesso.usado }}</td><td><strong>{{ d.recesso.saldo }}</strong></td><td>{% if d.recesso.saldo>0 %}<span class="badge bg-info">tem saldo</span>{% else %}<span class="badge bg-secondary">sem saldo</span>{% endif %}</td></tr>{% else %}<tr><td colspan="7" class="text-muted text-center py-4">Nenhum estagiário ativo.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

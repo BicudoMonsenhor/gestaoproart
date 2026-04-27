@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-xl">
+  <h1 class="page-title">Ler QR Code da folha</h1>
+  <p class="text-muted">Use a câmera do celular/notebook para abrir a folha digital. Se o navegador não suportar leitura, aponte a câmera do celular diretamente para o QR impresso.</p>
+  <div class="card clean-card p-4">
+    <video id="qrVideo" class="qr-video" autoplay muted playsinline></video>
+    <div class="d-flex gap-2 mt-3"><button class="btn btn-primary" onclick="startQrScan()">Iniciar câmera</button><button class="btn btn-light" onclick="stopQrScan()">Parar</button></div>
+    <div id="qrResult" class="alert alert-info mt-3">Aguardando leitura...</div>
+  </div>
+</div>
+{% endblock %}

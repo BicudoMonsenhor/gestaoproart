@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-xl">
+  <div class="mb-4"><h1 class="page-title">Documentos OK</h1><p class="text-muted">Conferência interna dos documentos e dados essenciais do estagiário.</p></div>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card clean-card p-4">
+        <form method="get" class="row g-2 mb-3">
+          <div class="col-md-10"><select name="estagiario_id" class="form-select">{% for e in estagiarios %}<option value="{{ e['id'] }}" {% if selected and selected['id']==e['id'] %}selected{% endif %}>{{ e['nome'] }}</option>{% endfor %}</select></div>
+          <div class="col-md-2"><button class="btn btn-outline-primary w-100">Abrir</button></div>
+        </form>
+        {% if selected %}
+        <form method="post">
+          <input type="hidden" name="estagiario_id" value="{{ selected['id'] }}">
+          <div class="row g-3">
+            {% set labels = {'tce_assinado':'TCE assinado','documento_pessoal':'RG/CPF/documento pessoal','comprovante_matricula':'Comprovante de matrícula','dados_bancarios':'Dados bancários conferidos','plano_atividades':'Plano de atividades','folha_fisica_assinada':'Folha física assinada','relatorio_6_meses':'Relatório de 6 meses','termo_realizacao':'Termo de realização/encerramento'} %}
+            {% for field, label in labels.items() %}
+              <div class="col-md-6"><div class="form-check proati-check"><input class="form-check-input" type="checkbox" name="{{ field }}" id="{{ field }}" {% if doc and doc[field] %}checked{% endif %}><label class="form-check-label" for="{{ field }}">{{ label }}</label></div></div>
+            {% endfor %}
+            <div class="col-12"><label class="form-label">Observações</label><textarea name="observacoes" class="form-control" rows="3">{{ doc['observacoes'] if doc else '' }}</textarea></div>
+          </div>
+          <button class="btn btn-primary mt-3">Salvar documentos</button>
+        </form>
+        <hr>
+        <div class="row g-2 small">
+          <div class="col-md-3"><strong>Bolsa</strong><br>{{ format_currency(selected['bolsa_mensal']) }}</div>
+          <div class="col-md-3"><strong>Transporte/dia</strong><br>{{ format_currency(selected['transporte_dia']) }}</div>
+          <div class="col-md-3"><strong>Benefício/dia</strong><br>{{ format_currency(selected['beneficio_dia']) }}</div>
+          <div class="col-md-3"><strong>Suplente</strong><br>{{ selected['suplente'] or 'pendente' }}</div>
+        </div>
+        {% else %}<p class="text-muted">Cadastre um estagiário primeiro.</p>{% endif %}
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card clean-card"><div class="card-header bg-white"><strong>Resumo</strong></div><div class="list-group list-group-flush">
+        {% for r in resumo %}<a href="{{ url_for('documentos', estagiario_id=r.estagiario['id']) }}" class="list-group-item d-flex justify-content-between align-items-center">{{ r.estagiario['nome'] }}<span class="badge bg-{{ 'success' if r.ok else 'warning text-dark' }}">{{ 'OK' if r.ok else 'Pendente' }}</span></a>{% endfor %}
+      </div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
